@@ -1,4 +1,4 @@
-import { StrictMode, useState } from 'react';
+import { StrictMode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@ds/tokens/fonts.css';
 import '@ds/tokens/tokens.css';
@@ -8,6 +8,8 @@ import { EmailLoginFlow, type EmailLoginFlowProps } from './src/EmailLogin/Email
 import { Button } from '@ds/components/Button';
 import './showcase.css';
 import './mobile-type.css';
+import './presentation.css';
+import logo from './assets/dopamine-spike.png';
 
 const cart = { vitc: 1, paracetamol: 2, azithro: 1 };
 type Screen = { title: string; note: string } & ({ signin: SignInFlowProps } | { shop: ShopFlowProps } | { login: EmailLoginFlowProps });
@@ -63,15 +65,96 @@ const groups: { name: string; screens: Screen[] }[] = [
   },
 ];
 
+/** Parses "rgb(r, g, b)" / "rgba(r, g, b, a)" into [r, g, b, a]. */
+function parseRgb(c: string): [number, number, number, number] | null {
+  const m = c.match(/rgba?\(([^)]+)\)/);
+  if (!m) return null;
+  const [r, g, b, a = '1'] = m[1].split(/[\s,/]+/).filter(Boolean);
+  return [Number(r), Number(g), Number(b), Number(a)];
+}
+
+/** The colour actually painted at the top of the screen: composites backgrounds from the top element down to the first opaque one. */
+function colourAtTop(screen: HTMLElement): [number, number, number] {
+  const r = screen.getBoundingClientRect();
+  let el = document.elementFromPoint(r.left + r.width / 2, r.top + 1) as HTMLElement | null;
+  if (!el || !screen.contains(el)) el = screen;
+  const layers: [number, number, number, number][] = [];
+  for (let n: HTMLElement | null = el; n; n = n.parentElement) {
+    const c = parseRgb(getComputedStyle(n).backgroundColor);
+    if (c && c[3] > 0) layers.push(c);
+    if ((c && c[3] >= 1) || n === screen.parentElement) break;
+  }
+  let out: [number, number, number] = [255, 255, 255];
+  for (const [cr, cg, cb, a] of layers.reverse()) out = [cr * a + out[0] * (1 - a), cg * a + out[1] * (1 - a), cb * a + out[2] * (1 - a)];
+  return out;
+}
+
 function Phone({ children }: { children: React.ReactNode }) {
+  const screenRef = useRef<HTMLDivElement>(null);
+  const [bar, setBar] = useState<{ bg: string; dark: boolean }>({ bg: 'rgb(255, 255, 255)', dark: false });
+
+  // Status bar follows whatever the current screen paints at its top edge (splash, sheets, headers…).
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      const screen = screenRef.current;
+      if (!screen) return;
+      const [r, g, b] = colourAtTop(screen);
+      const bg = `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
+      const dark = 0.2126 * r + 0.7152 * g + 0.0722 * b < 140;
+      setBar((prev) => (prev.bg === bg && prev.dark === dark ? prev : { bg, dark }));
+    };
+    const schedule = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    };
+    const mo = new MutationObserver(schedule);
+    if (screenRef.current) mo.observe(screenRef.current, { subtree: true, childList: true, attributes: true });
+    const timer = window.setInterval(schedule, 300); // catches CSS animations/transitions
+    schedule();
+    return () => {
+      mo.disconnect();
+      clearInterval(timer);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
   return (
     <div className="sc-phone">
-      <div className="sc-phone__status" aria-hidden>
+      <div className={`sc-phone__status${bar.dark ? ' sc-phone__status--dark' : ''}`} style={{ background: bar.bg }} aria-hidden>
         <span>9:41</span>
         <span className="sc-phone__notch" />
         <span>●●● ▮</span>
       </div>
-      <div className="sc-phone__screen">{children}</div>
+      <div ref={screenRef} className="sc-phone__screen">{children}</div>
+    </div>
+  );
+}
+
+const PHONE_W = 360;
+const PHONE_H = 760;
+
+/** Scales the 360×760 phone down so it always fits the space left in the viewport. */
+function FitPhone({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      setScale(Math.max(0.3, Math.min(1, width / PHONE_W, height / PHONE_H)));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className="pr__stage">
+      <div style={{ width: PHONE_W * scale, height: PHONE_H * scale }}>
+        <div style={{ transform: `scale(${scale})`, transformOrigin: 'top left' }}>
+          <Phone>{children}</Phone>
+        </div>
+      </div>
     </div>
   );
 }
@@ -83,94 +166,123 @@ function LoginJourney() {
   return <EmailLoginFlow onDone={() => setStage('shop')} onUsePhone={() => setStage('phone')} />;
 }
 
-function App() {
-  const [view, setView] = useState<'login' | 'prototype' | 'screens'>('login');
-  const [run, setRun] = useState(0);
-  return (
-    <div className="sc">
-      <header className="sc__head">
-        <div>
-          <p className="sc__eyebrow text-label-sm-semibold">Dopamine design system · <a href="../">Storybook</a></p>
-          <h1 className="text-h2-bold">Login and shopping journey</h1>
-          <p className="text-body-base-regular sc__sub">
-            Two ways in (email login and mobile OTP), then home → product page → cart → order placed, built only from Dopamine components and tokens. Products and prices are sample data.
-          </p>
-        </div>
-        <div className="sc__tabs" role="tablist">
-          <button role="tab" aria-selected={view === 'login'} onClick={() => setView('login')}>Email login</button>
-          <button role="tab" aria-selected={view === 'prototype'} onClick={() => setView('prototype')}>OTP + shopping</button>
-          <button role="tab" aria-selected={view === 'screens'} onClick={() => setView('screens')}>All screens</button>
-        </div>
-      </header>
+const allScreens = groups.flatMap((g) => g.screens.map((s) => ({ ...s, group: g.name })));
 
-      {view === 'login' ? (
-        <div className="sc__proto">
-          <Phone>
-            <LoginJourney key={run} />
-          </Phone>
-          <aside className="sc__guide">
-            <h2 className="text-h5-bold">Email login, inspired by Ocula</h2>
-            <p className="text-body-sm-regular sc__sub">
-              Splash with expanding rings, an illustrated onboarding carousel with a round next button, and a bold “Log in.” screen with
-              the illustration up top, the same rhythm as the Ocula shot, in Dopamine’s coral and Hoomans.
+function renderScreen(s: Screen) {
+  return 'signin' in s ? <SignInFlow {...s.signin} /> : 'login' in s ? <EmailLoginFlow {...s.login} /> : <ShopFlow {...s.shop} />;
+}
+
+type View = 'login' | 'otp' | 'screens';
+const tabs: { id: View; label: string }[] = [
+  { id: 'login', label: 'Email login' },
+  { id: 'otp', label: 'OTP' },
+  { id: 'screens', label: 'All screens' },
+];
+
+function App() {
+  const [view, setView] = useState<View>('login');
+  const [run, setRun] = useState(0);
+  const [index, setIndex] = useState(0);
+  const total = allScreens.length;
+  const go = (d: number) => setIndex((i) => (i + d + total) % total);
+  const current = allScreens[index];
+
+  // Arrow keys step through "All screens" (ignored while typing inside the phone).
+  useEffect(() => {
+    if (view !== 'screens') return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (e.key === 'ArrowRight') go(1);
+      if (e.key === 'ArrowLeft') go(-1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  return (
+    <div className="pr">
+      <aside className="pr__side">
+        <img className="pr__logo" src={logo} alt="Dopamine spike" />
+
+        {view === 'login' && (
+          <div className="pr__copy">
+            <h1 className="text-h5-bold">Email login</h1>
+            <p className="text-body-base-regular">
+              Splash with expanding rings, an illustrated onboarding carousel, then a bold log in screen. Built only from Dopamine
+              components and tokens.
             </p>
-            <h2 className="text-h5-bold">Try it</h2>
             <ol className="text-body-sm-regular">
-              <li>Watch the splash, then swipe or tap the arrow through onboarding.</li>
-              <li>Log in with any email and password. Use the password <b>wrong123</b> to see the error state.</li>
-              <li>Try <b>Forgot your password?</b> and <b>Sign up</b> (watch the strength meter).</li>
-              <li>After login you land on the shop home. <b>Log in with mobile OTP</b> opens the OTP flow.</li>
+              <li>Swipe or tap the arrow through onboarding.</li>
+              <li>Log in with any email and password. <b>wrong123</b> shows the error.</li>
+              <li>Try <b>Forgot your password?</b> and <b>Sign up</b>.</li>
+              <li>After login you land on the shop home.</li>
             </ol>
-            <Button variant="outline" size="sm" leftIcon={false} rightIcon={false} onClick={() => setRun((r) => r + 1)}>
-              Restart from splash
-            </Button>
-          </aside>
-        </div>
-      ) : view === 'prototype' ? (
-        <div className="sc__proto">
-          <Phone>
-            <ShopFlow key={run} />
-          </Phone>
-          <aside className="sc__guide">
-            <h2 className="text-h5-bold">Try it</h2>
+          </div>
+        )}
+
+        {view === 'otp' && (
+          <div className="pr__copy">
+            <h1 className="text-h5-bold">Mobile OTP and shopping</h1>
+            <p className="text-body-base-regular">
+              Phone-first sign in, then home → product page → cart → order placed. Products and prices are sample data.
+            </p>
             <ol className="text-body-sm-regular">
-              <li>Sign in with any 10-digit number starting 6–9 and OTP <b>1234</b> (or tap <b>Skip</b>).</li>
-              <li>On home, add a bestseller, search “vitamin”, or tap a card to open its product page.</li>
-              <li>On the product page, add to cart, change quantity, then <b>Go to cart</b>.</li>
-              <li>Add the Azithromycin (Rx) from <b>Health essentials</b> to see the prescription step.</li>
-              <li>In the cart, apply <b>FIRST20</b>, toggle coins and place the order.</li>
+              <li>Any 10-digit number starting 6–9, OTP <b>1234</b> (or <b>Skip</b>).</li>
+              <li>Add a bestseller or open a product page.</li>
+              <li>Add the Azithromycin (Rx) to see the prescription step.</li>
+              <li>In the cart, apply <b>FIRST20</b> and place the order.</li>
             </ol>
-            <h2 className="text-h5-bold">Components used</h2>
-            <ul className="sc__chips text-caption-base-medium">
-              {['Logo', 'Hooman', 'InputField', 'Checkbox', 'Button', 'Divider', 'OtpField', 'Toast', 'Icon', 'Header', 'Search', 'Grid', 'CompoundButton', 'Banner', 'InfoBanner', 'Widget', 'SkuCard', 'Tag', 'Rating', 'Badge', 'SpecialButton', 'Accordion', 'QuantityDropdown', 'CounterBadge', 'ListItem', 'Illustration', 'Toggle', 'Radio', 'BottomSheet', 'Footer'].map((c) => (
-                <li key={c}>{c}</li>
-              ))}
-            </ul>
-          </aside>
+          </div>
+        )}
+
+        {view === 'screens' && (
+          <div className="pr__copy">
+            <p className="pr__eyebrow text-label-sm-semibold">{current.group}</p>
+            <h1 className="text-h5-bold">{current.title}</h1>
+            <p className="text-body-base-regular">{current.note}</p>
+            <p className="pr__count text-label-base-bold">
+              {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+            </p>
+            <div className="pr__nav">
+              <Button variant="outline" size="sm" leftIcon={false} rightIcon={false} onClick={() => go(-1)} aria-label="Previous screen">
+                ← Prev
+              </Button>
+              <Button variant="black" size="sm" leftIcon={false} rightIcon={false} onClick={() => go(1)} aria-label="Next screen">
+                Next →
+              </Button>
+            </div>
+            <p className="text-caption-base-regular pr__hint">Use ← → keys to step through.</p>
+          </div>
+        )}
+
+        {view !== 'screens' && (
+          <button className="pr__restart text-label-sm-semibold" onClick={() => setRun((r) => r + 1)}>
+            ↺ Restart
+          </button>
+        )}
+      </aside>
+
+      <main className="pr__center">
+        <FitPhone>
+          {view === 'login' ? (
+            <LoginJourney key={`login-${run}`} />
+          ) : view === 'otp' ? (
+            <ShopFlow key={`otp-${run}`} />
+          ) : (
+            <div key={`screen-${index}`} className="pr__screen">{renderScreen(current)}</div>
+          )}
+        </FitPhone>
+        <div className="pr__tabs" role="tablist">
+          {tabs.map((t) => (
+            <button key={t.id} role="tab" aria-selected={view === t.id} className="text-label-base-medium" onClick={() => setView(t.id)}>
+              {t.label}
+            </button>
+          ))}
         </div>
-      ) : (
-        <div className="sc__groups">
-          {(() => {
-            let n = 0;
-            return groups.map((g) => (
-              <section key={g.name} className="sc__group">
-                <h2 className="text-h4-bold">{g.name}</h2>
-                <div className="sc__grid">
-                  {g.screens.map((s) => (
-                    <figure key={s.title} className="sc__frame">
-                      <Phone>{'signin' in s ? <SignInFlow {...s.signin} /> : 'login' in s ? <EmailLoginFlow {...s.login} /> : <ShopFlow {...s.shop} />}</Phone>
-                      <figcaption>
-                        <span className="text-label-base-bold">{String(++n).padStart(2, '0')} · {s.title}</span>
-                        <span className="text-caption-base-regular sc__sub">{s.note}</span>
-                      </figcaption>
-                    </figure>
-                  ))}
-                </div>
-              </section>
-            ));
-          })()}
-        </div>
-      )}
+      </main>
+
+      <div className="pr__spacer" aria-hidden />
     </div>
   );
 }

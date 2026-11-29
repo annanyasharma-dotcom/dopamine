@@ -1,0 +1,54 @@
+/* Single-viewport presentation layout: logo + copy left, phone centred, tabs below. No page scroll. */
+html, body, #root { height: 100%; }
+body { background: var(--bg-brand-primary); overflow: hidden; }
+
+.pr {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 64px);
+  padding: clamp(20px, 4vh, 40px) clamp(20px, 3vw, 40px);
+}
+
+.pr__side { min-height: 0; display: flex; flex-direction: column; gap: clamp(20px, 5vh, 48px); max-width: 340px; overflow: hidden; }
+.pr__logo { width: clamp(180px, 20vw, 270px); height: auto; display: block; }
+.pr__copy { display: flex; flex-direction: column; gap: var(--gap-12); color: var(--text-brand-primary); }
+.pr__copy p { color: var(--text-brand-secondary); }
+.pr__copy ol { margin: 0; padding-left: 18px; display: grid; gap: var(--gap-6); color: var(--text-brand-tertiary); }
+.pr__eyebrow { color: var(--text-brand-brand); text-transform: uppercase; letter-spacing: 0.08em; }
+.pr__count { color: var(--text-brand-tertiary); font-variant-numeric: tabular-nums; }
+.pr__nav { display: flex; gap: var(--gap-8); }
+.pr__hint { color: var(--text-brand-tertiary); }
+.pr__restart { align-self: flex-start; margin-top: auto; border: 0; padding: 0; background: none; color: var(--text-brand-tertiary); cursor: pointer; }
+.pr__restart:hover { color: var(--text-brand-primary); }
+
+.pr__center { min-height: 0; display: flex; flex-direction: column; align-items: center; gap: clamp(12px, 2.5vh, 28px); }
+.pr__stage { flex: 1; min-height: 0; width: 100%; min-width: 360px; display: flex; justify-content: center; align-items: center; }
+.pr__screen { position: absolute; inset: 0; }
+
+.pr__tabs { flex: none; display: flex; gap: var(--gap-16); }
+.pr__tabs button {
+  border: 1px solid var(--border-neutrals-secondary);
+  min-width: 128px;
+  padding: 12px 18px;
+  border-radius: var(--radius-full);
+  background: var(--bg-brand-primary);
+  color: var(--text-brand-primary);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.pr__tabs button:hover { border-color: var(--text-brand-primary); }
+.pr__tabs button[aria-selected='true'] { background: var(--bg-brand-primary-inverse); color: var(--text-brand-primary-inverse); border-color: transparent; }
+
+/* Narrow screens: copy on top, phone below, still one viewport. */
+@media (max-width: 900px) {
+  .pr { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 16px; }
+  .pr__side { max-width: none; gap: 12px; }
+  .pr__logo { width: 150px; }
+  .pr__copy ol, .pr__copy > p:not(.pr__eyebrow):not(.pr__count), .pr__hint, .pr__restart, .pr__spacer { display: none; }
+  .pr__stage { min-width: 0; }
+  .pr__tabs { gap: 8px; }
+  .pr__tabs button { min-width: 0; padding: 10px 14px; }
+}

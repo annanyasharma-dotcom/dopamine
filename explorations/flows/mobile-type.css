@@ -1,5 +1,5 @@
-/* Pin mobile type scale inside phone frames (tokens switch to desktop at 1024px). */
-.sc-phone {
+/* Pin mobile type scale inside phone frames and the presentation side panel/tabs (tokens switch to desktop at 1024px). */
+.sc-phone, .pr__side, .pr__tabs {
   --font-display-size: 40px;
   --font-display-line-height: 44px;
   --font-display-letter-spacing: -0.8px;

@@ -4,7 +4,11 @@ Interactive prototypes built only from the Dopamine components and tokens in `..
 
 - **Email login** (Ocula-inspired): splash → onboarding → log in / sign up → forgot password → loading
 - **Mobile OTP sign-in** → **shopping journey**: home → product page → cart → order placed
-- **All screens**: every state side by side
+- **All screens**: every state, one at a time (Prev / Next or ← → keys)
+
+The page is a single-viewport presentation (no scroll): logo and notes on the left, the phone
+centred and scaled to fit the window, tabs underneath. Every screen is rendered live from the
+components and tokens in `src`, so it always reflects the current state of the repo.
 
 Not part of Storybook (nothing here is a story). Published with Storybook at
 https://annanyasharma-dotcom.github.io/dopamine/explorations/
