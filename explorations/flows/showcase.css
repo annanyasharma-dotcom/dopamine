@@ -23,7 +23,8 @@ h1, h2, p { margin: 0; }
 .sc__frame figcaption { display: flex; flex-direction: column; gap: 2px; padding: 0 var(--gap-8); }
 
 .sc-phone { width: 360px; height: 760px; display: flex; flex-direction: column; border-radius: 40px; background: var(--bg-brand-primary); border: 8px solid #111; box-shadow: var(--shadow-xl); overflow: hidden; transform: translateZ(0); }
-.sc-phone__status { flex: none; height: 36px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font: 600 14px/1 system-ui, sans-serif; background: var(--color-sunrise-glow-25); }
+.sc-phone__status { flex: none; height: 36px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font: 600 14px/1 system-ui, sans-serif; background: var(--bg-brand-primary); color: #111; transition: background-color 0.25s, color 0.25s; }
+.sc-phone__status--dark { color: #fff; }
 .sc-phone__notch { width: 90px; height: 22px; border-radius: 12px; background: #111; }
 .sc-phone__screen { position: relative; flex: 1; min-height: 0; }
 

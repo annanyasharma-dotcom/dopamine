@@ -65,15 +65,68 @@ const groups: { name: string; screens: Screen[] }[] = [
   },
 ];
 
+/** Parses "rgb(r, g, b)" / "rgba(r, g, b, a)" into [r, g, b, a]. */
+function parseRgb(c: string): [number, number, number, number] | null {
+  const m = c.match(/rgba?\(([^)]+)\)/);
+  if (!m) return null;
+  const [r, g, b, a = '1'] = m[1].split(/[\s,/]+/).filter(Boolean);
+  return [Number(r), Number(g), Number(b), Number(a)];
+}
+
+/** The colour actually painted at the top of the screen: composites backgrounds from the top element down to the first opaque one. */
+function colourAtTop(screen: HTMLElement): [number, number, number] {
+  const r = screen.getBoundingClientRect();
+  let el = document.elementFromPoint(r.left + r.width / 2, r.top + 1) as HTMLElement | null;
+  if (!el || !screen.contains(el)) el = screen;
+  const layers: [number, number, number, number][] = [];
+  for (let n: HTMLElement | null = el; n; n = n.parentElement) {
+    const c = parseRgb(getComputedStyle(n).backgroundColor);
+    if (c && c[3] > 0) layers.push(c);
+    if ((c && c[3] >= 1) || n === screen.parentElement) break;
+  }
+  let out: [number, number, number] = [255, 255, 255];
+  for (const [cr, cg, cb, a] of layers.reverse()) out = [cr * a + out[0] * (1 - a), cg * a + out[1] * (1 - a), cb * a + out[2] * (1 - a)];
+  return out;
+}
+
 function Phone({ children }: { children: React.ReactNode }) {
+  const screenRef = useRef<HTMLDivElement>(null);
+  const [bar, setBar] = useState<{ bg: string; dark: boolean }>({ bg: 'rgb(255, 255, 255)', dark: false });
+
+  // Status bar follows whatever the current screen paints at its top edge (splash, sheets, headers…).
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      const screen = screenRef.current;
+      if (!screen) return;
+      const [r, g, b] = colourAtTop(screen);
+      const bg = `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
+      const dark = 0.2126 * r + 0.7152 * g + 0.0722 * b < 140;
+      setBar((prev) => (prev.bg === bg && prev.dark === dark ? prev : { bg, dark }));
+    };
+    const schedule = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    };
+    const mo = new MutationObserver(schedule);
+    if (screenRef.current) mo.observe(screenRef.current, { subtree: true, childList: true, attributes: true });
+    const timer = window.setInterval(schedule, 300); // catches CSS animations/transitions
+    schedule();
+    return () => {
+      mo.disconnect();
+      clearInterval(timer);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
   return (
     <div className="sc-phone">
-      <div className="sc-phone__status" aria-hidden>
+      <div className={`sc-phone__status${bar.dark ? ' sc-phone__status--dark' : ''}`} style={{ background: bar.bg }} aria-hidden>
         <span>9:41</span>
         <span className="sc-phone__notch" />
         <span>●●● ▮</span>
       </div>
-      <div className="sc-phone__screen">{children}</div>
+      <div ref={screenRef} className="sc-phone__screen">{children}</div>
     </div>
   );
 }
