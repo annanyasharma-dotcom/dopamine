@@ -7,7 +7,7 @@ body { background: var(--bg-brand-primary); overflow: hidden; }
   height: 100dvh;
   overflow: hidden;
   display: grid;
-  grid-template-columns: minmax(220px, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(220px, 1fr) auto minmax(300px, 1fr);
   gap: clamp(24px, 4vw, 64px);
   padding: clamp(20px, 4vh, 40px) clamp(20px, 3vw, 40px);
 }
@@ -24,6 +24,7 @@ body { background: var(--bg-brand-primary); overflow: hidden; }
 .pr__restart { align-self: flex-start; margin-top: auto; border: 0; padding: 0; background: none; color: var(--text-brand-tertiary); cursor: pointer; }
 .pr__restart:hover { color: var(--text-brand-primary); }
 
+.pr__inspect { min-height: 0; display: flex; justify-content: flex-end; align-items: flex-start; }
 .pr__center { min-height: 0; display: flex; flex-direction: column; align-items: center; gap: clamp(12px, 2.5vh, 28px); }
 .pr__stage { flex: 1; min-height: 0; width: 100%; min-width: 360px; display: flex; justify-content: center; align-items: center; }
 .pr__screen { position: absolute; inset: 0; }
@@ -43,11 +44,16 @@ body { background: var(--bg-brand-primary); overflow: hidden; }
 .pr__tabs button[aria-selected='true'] { background: var(--bg-brand-primary-inverse); color: var(--text-brand-primary-inverse); border-color: transparent; }
 
 /* Narrow screens: copy on top, phone below, still one viewport. */
+@media (max-width: 1100px) {
+  .pr { grid-template-columns: minmax(200px, 1fr) auto minmax(0, 1fr); }
+  .pr__inspect { display: none; }
+}
+
 @media (max-width: 900px) {
   .pr { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 16px; }
   .pr__side { max-width: none; gap: 12px; }
   .pr__logo { width: 150px; }
-  .pr__copy ol, .pr__copy > p:not(.pr__eyebrow):not(.pr__count), .pr__hint, .pr__restart, .pr__spacer { display: none; }
+  .pr__copy ol, .pr__copy > p:not(.pr__eyebrow):not(.pr__count), .pr__hint, .pr__restart { display: none; }
   .pr__stage { min-width: 0; }
   .pr__tabs { gap: 8px; }
   .pr__tabs button { min-width: 0; padding: 10px 14px; }

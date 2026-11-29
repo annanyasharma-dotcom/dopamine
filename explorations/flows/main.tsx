@@ -10,6 +10,7 @@ import './showcase.css';
 import './mobile-type.css';
 import './presentation.css';
 import logo from './assets/dopamine-spike.png';
+import { Inspector } from './inspector';
 
 const cart = { vitc: 1, paracetamol: 2, azithro: 1 };
 type Screen = { title: string; note: string } & ({ signin: SignInFlowProps } | { shop: ShopFlowProps } | { login: EmailLoginFlowProps });
@@ -285,7 +286,9 @@ function App() {
         </div>
       </main>
 
-      <div className="pr__spacer" aria-hidden />
+      <aside className="pr__inspect">
+        <Inspector />
+      </aside>
     </div>
   );
 }
