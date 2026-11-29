@@ -12,7 +12,7 @@ body { background: var(--bg-brand-primary); overflow: hidden; }
   padding: clamp(20px, 4vh, 40px) clamp(20px, 3vw, 40px);
 }
 
-.pr__side { min-height: 0; display: flex; flex-direction: column; gap: clamp(20px, 5vh, 48px); max-width: 340px; overflow: hidden; }
+.pr__side { min-height: 0; height: 100%; display: flex; flex-direction: column; gap: clamp(20px, 4vh, 40px); max-width: 340px; overflow: hidden; }
 .pr__logo { width: clamp(180px, 20vw, 270px); height: auto; display: block; }
 .pr__copy { display: flex; flex-direction: column; gap: var(--gap-12); color: var(--text-brand-primary); }
 .pr__copy p { color: var(--text-brand-secondary); }
@@ -24,16 +24,16 @@ body { background: var(--bg-brand-primary); overflow: hidden; }
 .pr__restart { align-self: flex-start; margin-top: auto; border: 0; padding: 0; background: none; color: var(--text-brand-tertiary); cursor: pointer; }
 .pr__restart:hover { color: var(--text-brand-primary); }
 
-.pr__inspect { min-height: 0; display: flex; justify-content: flex-end; align-items: flex-start; }
-.pr__center { min-height: 0; display: flex; flex-direction: column; align-items: center; gap: clamp(12px, 2.5vh, 28px); }
+.pr__inspect { min-height: 0; height: 100%; display: flex; justify-content: flex-end; align-items: stretch; }
+.pr__inspect .ix { height: 100%; max-height: none; }
+.pr__center { min-height: 0; height: 100%; display: flex; flex-direction: column; align-items: center; }
 .pr__stage { flex: 1; min-height: 0; width: 100%; min-width: 360px; display: flex; justify-content: center; align-items: center; }
 .pr__screen { position: absolute; inset: 0; }
 
-.pr__tabs { flex: none; display: flex; gap: var(--gap-16); }
+.pr__tabs { flex: none; display: flex; flex-wrap: wrap; gap: var(--gap-8); }
 .pr__tabs button {
   border: 1px solid var(--border-neutrals-secondary);
-  min-width: 128px;
-  padding: 12px 18px;
+  padding: 10px 16px;
   border-radius: var(--radius-full);
   background: var(--bg-brand-primary);
   color: var(--text-brand-primary);
@@ -55,6 +55,5 @@ body { background: var(--bg-brand-primary); overflow: hidden; }
   .pr__logo { width: 150px; }
   .pr__copy ol, .pr__copy > p:not(.pr__eyebrow):not(.pr__count), .pr__hint, .pr__restart { display: none; }
   .pr__stage { min-width: 0; }
-  .pr__tabs { gap: 8px; }
-  .pr__tabs button { min-width: 0; padding: 10px 14px; }
+  .pr__tabs button { padding: 8px 14px; }
 }

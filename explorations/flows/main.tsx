@@ -208,6 +208,13 @@ function App() {
     <div className="pr">
       <aside className="pr__side">
         <img className="pr__logo" src={logo} alt="Dopamine spike" />
+        <div className="pr__tabs" role="tablist">
+          {tabs.map((t) => (
+            <button key={t.id} role="tab" aria-selected={view === t.id} className="text-label-base-medium" onClick={() => setView(t.id)}>
+              {t.label}
+            </button>
+          ))}
+        </div>
 
         {view === 'login' && (
           <div className="pr__copy">
@@ -277,13 +284,6 @@ function App() {
             <div key={`screen-${index}`} className="pr__screen">{renderScreen(current)}</div>
           )}
         </FitPhone>
-        <div className="pr__tabs" role="tablist">
-          {tabs.map((t) => (
-            <button key={t.id} role="tab" aria-selected={view === t.id} className="text-label-base-medium" onClick={() => setView(t.id)}>
-              {t.label}
-            </button>
-          ))}
-        </div>
       </main>
 
       <aside className="pr__inspect">
