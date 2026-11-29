@@ -207,7 +207,9 @@ function App() {
   return (
     <div className="pr">
       <aside className="pr__side">
-        <img className="pr__logo" src={logo} alt="Dopamine spike" />
+        <a className="pr__logo-link" href="../" title="Open the Dopamine Storybook">
+          <img className="pr__logo" src={logo} alt="Dopamine spike: open Storybook" />
+        </a>
         <div className="pr__tabs" role="tablist">
           {tabs.map((t) => (
             <button key={t.id} role="tab" aria-selected={view === t.id} className="text-label-base-medium" onClick={() => setView(t.id)}>
