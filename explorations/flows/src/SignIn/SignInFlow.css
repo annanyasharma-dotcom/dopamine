@@ -147,13 +147,6 @@
   cursor: pointer;
 }
 
-.dp-signin__hint {
-  align-self: center;
-  padding: var(--gap-4) var(--gap-10);
-  border-radius: var(--radius-full);
-  background: var(--bg-info-subtler);
-  color: var(--text-info-bold);
-}
 
 .dp-signin__toast {
   position: absolute;

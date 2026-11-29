@@ -10,6 +10,7 @@ import './showcase.css';
 import './mobile-type.css';
 import './presentation.css';
 import logo from './assets/dopamine-spike.png';
+import { Inspector } from './inspector';
 
 const cart = { vitc: 1, paracetamol: 2, azithro: 1 };
 type Screen = { title: string; note: string } & ({ signin: SignInFlowProps } | { shop: ShopFlowProps } | { login: EmailLoginFlowProps });
@@ -80,7 +81,10 @@ function colourAtTop(screen: HTMLElement): [number, number, number] {
   if (!el || !screen.contains(el)) el = screen;
   const layers: [number, number, number, number][] = [];
   for (let n: HTMLElement | null = el; n; n = n.parentElement) {
-    const c = parseRgb(getComputedStyle(n).backgroundColor);
+    const style = getComputedStyle(n);
+    // A gradient background (e.g. the sign-in hero) paints its first colour stop at the top edge.
+    const grad = style.backgroundImage.includes('gradient') ? parseRgb(style.backgroundImage) : null;
+    const c = grad && grad[3] > 0 ? grad : parseRgb(style.backgroundColor);
     if (c && c[3] > 0) layers.push(c);
     if ((c && c[3] >= 1) || n === screen.parentElement) break;
   }
@@ -214,7 +218,7 @@ function App() {
             </p>
             <ol className="text-body-sm-regular">
               <li>Swipe or tap the arrow through onboarding.</li>
-              <li>Log in with any email and password. <b>wrong123</b> shows the error.</li>
+              <li>Log in with your email and password.</li>
               <li>Try <b>Forgot your password?</b> and <b>Sign up</b>.</li>
               <li>After login you land on the shop home.</li>
             </ol>
@@ -228,10 +232,10 @@ function App() {
               Phone-first sign in, then home → product page → cart → order placed. Products and prices are sample data.
             </p>
             <ol className="text-body-sm-regular">
-              <li>Any 10-digit number starting 6–9, OTP <b>1234</b> (or <b>Skip</b>).</li>
+              <li>Sign in with a mobile number and OTP, or <b>Skip</b>.</li>
               <li>Add a bestseller or open a product page.</li>
               <li>Add the Azithromycin (Rx) to see the prescription step.</li>
-              <li>In the cart, apply <b>FIRST20</b> and place the order.</li>
+              <li>In the cart, apply a coupon and place the order.</li>
             </ol>
           </div>
         )}
@@ -282,7 +286,9 @@ function App() {
         </div>
       </main>
 
-      <div className="pr__spacer" aria-hidden />
+      <aside className="pr__inspect">
+        <Inspector />
+      </aside>
     </div>
   );
 }

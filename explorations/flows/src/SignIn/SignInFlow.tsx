@@ -174,7 +174,7 @@ export function SignInFlow({
                 Skip
               </Button>
             </div>
-            <Hooman name="doctor-arms-folded" height={188} className="dp-signin__hooman" />
+            <Hooman name="doctor-arms-folded" height={160} className="dp-signin__hooman" />
           </div>
 
           <div className="dp-signin__body">
@@ -333,8 +333,6 @@ export function SignInFlow({
             >
               {busy ? 'Verifying…' : 'Verify & continue'}
             </Button>
-
-            <p className="text-caption-sm-regular dp-signin__hint">Prototype: use code {validCode}</p>
           </div>
 
           {toast && (

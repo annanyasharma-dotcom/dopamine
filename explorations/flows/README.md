@@ -10,6 +10,12 @@ The page is a single-viewport presentation (no scroll): logo and notes on the le
 centred and scaled to fit the window, tabs underneath. Every screen is rendered live from the
 components and tokens in `src`, so it always reflects the current state of the repo.
 
+**Inspect panel** (right, on screens wider than 1100px): tap anything on the phone to see the
+component it belongs to and how each colour, type and spacing value resolves through the tokens
+(`Button.css` → `--text-brand-brand` → `--color-flame-coral-100` → `#ff5443`). Every step links to
+its line on GitHub; those files are fetched live from `main`, and a ✓ means the line on GitHub
+matches what the browser is rendering. Taps still drive the prototype.
+
 Not part of Storybook (nothing here is a story). Published with Storybook at
 https://annanyasharma-dotcom.github.io/dopamine/explorations/
 

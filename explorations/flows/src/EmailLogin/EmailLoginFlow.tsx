@@ -307,7 +307,7 @@ export function EmailLoginFlow({
               <Icon name="check-bold" size={20} color="var(--icon-brand-primary-inverse)" />
             </span>
           </h1>
-          <Hooman name={isLogin ? 'pharmacist-standing-with-medicine' : 'doctor-arms-folded'} height={150} className="dp-elogin__hero-hooman" />
+          <Hooman name={isLogin ? 'pharmacist-standing-with-medicine' : 'doctor-arms-folded'} height={134} className="dp-elogin__hero-hooman" />
         </div>
 
         <div className="dp-elogin__body">
@@ -403,9 +403,6 @@ export function EmailLoginFlow({
               >
                 Log in with mobile OTP
               </Button>
-              <p className="dp-elogin__hint text-caption-sm-regular">
-                Prototype: any email and password works · use {DEMO_WRONG_PASSWORD} to see the error
-              </p>
             </>
           )}
         </div>
@@ -426,7 +423,7 @@ export function EmailLoginFlow({
         <TopBar onBack={() => go('login', 'back')} />
         <div className="dp-elogin__hero">
           <h1 className="text-h1-bold dp-elogin__display">Reset password.</h1>
-          <Hooman name="pharmacist-verifying-prescription" height={150} className="dp-elogin__hero-hooman" />
+          <Hooman name="pharmacist-verifying-prescription" height={134} className="dp-elogin__hero-hooman" />
         </div>
         <div className="dp-elogin__body">
           <p className="text-body-base-regular dp-elogin__muted">Enter the email you signed up with. We’ll send you a link to set a new password.</p>
