@@ -1,0 +1,22 @@
+{
+  "name": "Web Embed",
+  "id": "web-embed-dev",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma", "figjam"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+      "https://api.microlink.io",
+      "https://pro.microlink.io",
+      "https://*.microlink.io"
+    ],
+    "reasoning": "Screenshots of the pages you embed are rendered by the Microlink API and downloaded from its CDN."
+  },
+  "relaunchButtons": [
+    { "command": "refresh", "name": "Refresh embed", "multipleSelection": true },
+    { "command": "live", "name": "Open live preview" },
+    { "command": "open", "name": "Open in browser" }
+  ]
+}
