@@ -6,6 +6,7 @@
   :root {
     --bg: var(--figma-color-bg, #fff);
     --bg-2: var(--figma-color-bg-secondary, #f5f5f5);
+    --bg-hover: var(--figma-color-bg-hover, #f0f0f0);
     --text: var(--figma-color-text, #1e1e1e);
     --text-2: var(--figma-color-text-secondary, #6b6b6b);
     --border: var(--figma-color-border, #e6e6e6);
@@ -16,7 +17,7 @@
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html, body { margin: 0; height: 100%; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
   body {
     font: 12px/1.4 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
     color: var(--text); background: var(--bg);
@@ -26,12 +27,12 @@
   #main { padding: 14px; gap: 14px; overflow-y: auto; }
 
   h2 { font-size: 11px; font-weight: 600; margin: 0 0 6px; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
-  textarea, input[type=text], input[type=password], input[type=number] {
+  textarea, input[type=text], input[type=password], input[type=number], select {
     width: 100%; font: inherit; color: var(--text); background: var(--bg);
     border: 1px solid var(--border); border-radius: 6px; padding: 8px;
   }
   textarea { resize: vertical; min-height: 64px; }
-  textarea:focus, input:focus { outline: 2px solid var(--brand); outline-offset: -1px; border-color: transparent; }
+  textarea:focus, input:focus, select:focus { outline: 2px solid var(--brand); outline-offset: -1px; border-color: transparent; }
   .hint { color: var(--text-2); font-size: 11px; margin-top: 4px; }
 
   .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
@@ -44,39 +45,55 @@
   .size { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
   .size input { width: 80px; }
 
-  label.check { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
-  label.check input { margin: 0; }
+  label.check { display: flex; align-items: flex-start; gap: 8px; padding: 3px 0; cursor: pointer; }
+  label.check input { margin: 2px 0 0; }
   label.check span small { color: var(--text-2); display: block; }
+  .inline { display: flex; align-items: center; gap: 8px; padding: 3px 0 3px 21px; }
+  .inline select { width: auto; padding: 4px 6px; }
 
   button.primary, button.secondary {
     font: inherit; font-weight: 500; border-radius: 6px; padding: 8px 12px; cursor: pointer;
   }
-  button.primary { background: var(--brand); color: var(--on-brand); border: none; width: 100%; }
+  button.primary { background: var(--brand); color: var(--on-brand); border: none; }
   button.secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+  button.secondary:hover:not(:disabled) { background: var(--bg-hover); }
   button:disabled { opacity: .5; cursor: default; }
+  .actions { display: flex; flex-direction: column; gap: 6px; }
+  .actions button { width: 100%; }
 
   .card { border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: var(--bg-2); }
   .card .url { font-weight: 500; word-break: break-all; }
-  .card .row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-  .card .row button { flex: 1; }
+  .card .row { display: flex; gap: 6px; margin-top: 8px; }
+  .card .row button { flex: 1; padding: 7px 6px; }
 
-  #status { min-height: 16px; white-space: pre-wrap; }
-  #status.error { color: var(--danger); }
-  #status.success { color: var(--success); }
+  .status { min-height: 16px; white-space: pre-wrap; }
+  .status.error { color: var(--danger); }
+  .status.success { color: var(--success); }
 
   details summary { cursor: pointer; color: var(--text-2); }
   details[open] summary { margin-bottom: 8px; }
 
-  /* Live preview */
+  /* Live browser */
   #live { background: var(--bg-2); }
-  .toolbar { display: flex; gap: 6px; padding: 8px; border-bottom: 1px solid var(--border); background: var(--bg); }
-  .toolbar input { flex: 1; }
-  .toolbar button { white-space: nowrap; }
-  #frameWrap { position: relative; flex: 1; }
-  #frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
-  #frameNote {
-    position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 6px 10px; border-radius: 6px;
-    background: var(--bg); border: 1px solid var(--border); color: var(--text-2); font-size: 11px;
+  .toolbar { display: flex; gap: 4px; padding: 8px; border-bottom: 1px solid var(--border); background: var(--bg); align-items: center; }
+  .toolbar input { flex: 1; min-width: 80px; padding: 6px 8px; }
+  .toolbar select { width: auto; padding: 5px 6px; }
+  .toolbar button { white-space: nowrap; padding: 6px 10px; }
+  .icon { width: 30px; padding: 6px 0 !important; text-align: center; }
+  #frameWrap { position: relative; flex: 1; overflow: hidden; }
+  #frame {
+    position: absolute; top: 0; left: 50%; border: 0; background: #fff;
+    transform-origin: top center; box-shadow: 0 0 0 1px var(--border);
+  }
+  .footer {
+    display: flex; gap: 8px; align-items: center; padding: 6px 8px 6px 10px;
+    border-top: 1px solid var(--border); background: var(--bg); color: var(--text-2); font-size: 11px;
+  }
+  .footer .status { flex: 1; min-height: 0; }
+  .footer label { display: flex; gap: 4px; align-items: center; white-space: nowrap; cursor: pointer; }
+  #grip {
+    width: 14px; height: 14px; cursor: nwse-resize; flex: none;
+    background: linear-gradient(135deg, transparent 50%, var(--text-2) 50%, transparent 60%, transparent 70%, var(--text-2) 70%, transparent 80%);
   }
 </style>
 </head>
@@ -88,8 +105,8 @@
       <div class="url" id="selUrl"></div>
       <div class="hint" id="selMeta"></div>
       <div class="row">
+        <button class="secondary" id="liveBtn" title="Use the real page in a live browser">Use live</button>
         <button class="secondary" id="refreshBtn">Refresh</button>
-        <button class="secondary" id="liveBtn">Preview</button>
         <button class="secondary" id="openBtn">Open ↗</button>
       </div>
     </div>
@@ -113,17 +130,36 @@
       <h2>Options</h2>
       <label class="check" id="liveEmbedRow" hidden>
         <input type="checkbox" id="liveEmbed" />
-        <span>Live embed<small>Interactive in FigJam for YouTube, Figma, Loom and more</small></span>
+        <span>Live embed<small>Interactive on the board for YouTube, Figma, Loom and more</small></span>
       </label>
       <div id="snapshotOptions">
+        <div id="protoOptions">
+          <label class="check">
+            <input type="checkbox" id="links" />
+            <span>Clickable links<small>Click through the site in Present mode (▶)</small></span>
+          </label>
+          <div class="inline" id="followRow">
+            <span>Also capture</span>
+            <select id="follow">
+              <option value="0">no linked pages</option>
+              <option value="3">3 linked pages</option>
+              <option value="5">5 linked pages</option>
+              <option value="10">10 linked pages</option>
+              <option value="20">20 linked pages</option>
+            </select>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="fullPage" /><span>Full page<small>Capture the whole page. Scrolls in Present mode.</small></span></label>
         <label class="check"><input type="checkbox" id="chrome" /><span>Browser frame</span></label>
-        <label class="check"><input type="checkbox" id="fullPage" /><span>Full page<small>Capture the whole scrolling page</small></span></label>
         <label class="check"><input type="checkbox" id="retina" /><span>Retina 2×<small>Sharper, twice the pixels</small></span></label>
       </div>
     </div>
 
-    <button class="primary" id="embedBtn">Embed on canvas</button>
-    <div id="status"></div>
+    <div class="actions">
+      <button class="primary" id="embedBtn">Embed on canvas</button>
+      <button class="secondary" id="browseBtn">Open live browser</button>
+    </div>
+    <div class="status" id="status"></div>
 
     <details>
       <summary>Settings</summary>
@@ -131,23 +167,40 @@
       <input type="password" id="apiKey" placeholder="Leave empty for the free tier" autocomplete="off" />
       <div class="hint">
         Pages are rendered by <a href="#" data-ext="https://microlink.io">microlink.io</a>.
-        The free tier allows about 50 captures a day; a key removes the limit.
-        It is stored only on this computer.
+        The free tier allows about 50 captures a day, and each linked page counts as one.
+        A key removes the limit. It is stored only on this computer.
       </div>
     </details>
   </section>
 
-  <!-- Live preview -------------------------------------------------------->
+  <!-- Live browser -------------------------------------------------------->
   <section id="live" class="view">
     <div class="toolbar">
-      <button class="secondary" id="backBtn">← Back</button>
-      <input type="text" id="liveUrl" spellcheck="false" />
-      <button class="secondary" id="goBtn">Go</button>
-      <button class="secondary" id="liveOpenBtn">Open ↗</button>
+      <button class="secondary icon" id="backBtn" title="Back to the plugin">✕</button>
+      <button class="secondary icon" id="navBack" title="Back">←</button>
+      <button class="secondary icon" id="navFwd" title="Forward">→</button>
+      <button class="secondary icon" id="reloadBtn" title="Reload">⟳</button>
+      <input type="text" id="liveUrl" spellcheck="false" placeholder="Type a URL and press Enter" />
+      <select id="device" title="Device size">
+        <option value="0">Fit window</option>
+        <option value="1440">Desktop</option>
+        <option value="1280">Laptop</option>
+        <option value="834">Tablet</option>
+        <option value="390">Mobile</option>
+      </select>
+      <button class="primary" id="captureBtn" title="Capture this page onto the canvas">Add to canvas</button>
+      <button class="secondary icon" id="liveOpenBtn" title="Open in your browser">↗</button>
     </div>
     <div id="frameWrap">
-      <iframe id="frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer"></iframe>
-      <div id="frameNote">Blank page? Many sites refuse to be shown inside other apps. Use “Open ↗” instead.</div>
+      <iframe id="frame"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals"
+        allow="fullscreen; autoplay; clipboard-write; encrypted-media; picture-in-picture"
+        referrerpolicy="no-referrer"></iframe>
+    </div>
+    <div class="footer">
+      <div class="status" id="liveStatus">Blank page? Some sites refuse to load inside other apps. Use ↗ to open them in your browser.</div>
+      <label title="Load the embed you select on the canvas"><input type="checkbox" id="followSel" checked /> Follow selection</label>
+      <div id="grip" title="Drag to resize"></div>
     </div>
   </section>
 
@@ -158,16 +211,18 @@
     { name: 'Tablet', w: 834, h: 1194 },
     { name: 'Mobile', w: 390, h: 844 }
   ];
+  var LIVE_HINT = $('liveStatus').textContent;
 
-  var $ = function (id) { return document.getElementById(id); };
-  var state = { editorType: 'figma', settings: {}, selection: [], busy: false };
+  function $(id) { return document.getElementById(id); }
+  var state = { editorType: 'figma', settings: {}, selection: [], busy: false, view: 'main' };
 
   function send(msg) { parent.postMessage({ pluginMessage: msg }, '*'); }
 
   function setStatus(text, kind) {
-    var el = $('status');
-    el.textContent = text || '';
-    el.className = kind || '';
+    $('status').textContent = text || '';
+    $('status').className = 'status ' + (kind || '');
+    $('liveStatus').textContent = text || LIVE_HINT;
+    $('liveStatus').className = 'status ' + (kind || '');
   }
 
   function normalize(url) {
@@ -197,8 +252,10 @@
     var live = $('liveEmbed').checked && state.editorType === 'figjam';
     $('snapshotOptions').hidden = live;
     $('sizeSection').hidden = live;
+    // Prototype links only exist in Figma Design.
+    $('protoOptions').hidden = state.editorType !== 'figma';
+    $('followRow').hidden = !$('links').checked;
   }
-  $('liveEmbed').onchange = syncMode;
 
   function readSettings() {
     return {
@@ -207,6 +264,8 @@
       fullPage: $('fullPage').checked,
       scale: $('retina').checked ? 2 : 1,
       chrome: $('chrome').checked,
+      links: $('links').checked,
+      follow: $('links').checked ? parseInt($('follow').value, 10) || 0 : 0,
       liveEmbed: $('liveEmbed').checked,
       apiKey: $('apiKey').value.trim()
     };
@@ -217,27 +276,38 @@
     $('fullPage').checked = !!s.fullPage;
     $('retina').checked = s.scale === 2;
     $('chrome').checked = s.chrome !== false;
+    $('links').checked = s.links !== false;
+    $('follow').value = String(s.follow || 0);
     $('liveEmbed').checked = !!s.liveEmbed;
     $('apiKey').value = s.apiKey || '';
     syncPresets();
     syncMode();
   }
 
-  ['fullPage', 'retina', 'chrome', 'liveEmbed'].forEach(function (id) {
-    $(id).addEventListener('change', function () { send({ type: 'save-settings', settings: readSettings() }); });
+  ['fullPage', 'retina', 'chrome', 'links', 'follow', 'liveEmbed', 'apiKey'].forEach(function (id) {
+    $(id).addEventListener('change', function () {
+      syncMode();
+      send({ type: 'save-settings', settings: readSettings() });
+    });
   });
-  $('apiKey').addEventListener('change', function () { send({ type: 'save-settings', settings: readSettings() }); });
 
   // ---- Selection card ----------------------------------------------------
   function renderSelection() {
     var sel = state.selection;
     $('selectionCard').hidden = !sel.length;
-    if (!sel.length) return;
-    $('selUrl').textContent = sel.length === 1 ? sel[0].url : sel.length + ' embeds selected';
-    var when = sel.length === 1 && sel[0].capturedAt ? new Date(sel[0].capturedAt) : null;
-    $('selMeta').textContent = when ? 'Captured ' + when.toLocaleString() : '';
-    $('liveBtn').disabled = sel.length !== 1;
-    $('refreshBtn').disabled = state.busy;
+    if (sel.length) {
+      $('selUrl').textContent = sel.length === 1 ? sel[0].url : sel.length + ' embeds selected';
+      var meta = [];
+      if (sel.length === 1 && sel[0].capturedAt) meta.push('Captured ' + new Date(sel[0].capturedAt).toLocaleString());
+      if (sel.length === 1 && sel[0].links) meta.push(sel[0].links + ' clickable links');
+      $('selMeta').textContent = meta.join(' · ');
+      $('liveBtn').disabled = sel.length !== 1;
+      $('refreshBtn').disabled = state.busy;
+    }
+    // In the live browser, follow what's selected on the canvas.
+    if (state.view === 'live' && $('followSel').checked && sel.length === 1 && sel[0].url !== state.current) {
+      navigate(sel[0].url);
+    }
   }
 
   // ---- Actions -------------------------------------------------------------
@@ -245,7 +315,9 @@
     state.busy = busy;
     $('embedBtn').disabled = busy;
     $('refreshBtn').disabled = busy;
+    $('captureBtn').disabled = busy;
     $('embedBtn').textContent = busy ? 'Working…' : 'Embed on canvas';
+    $('captureBtn').textContent = busy ? 'Capturing…' : 'Add to canvas';
   }
 
   $('embedBtn').onclick = function () {
@@ -264,6 +336,10 @@
     state.selection.forEach(function (s) { send({ type: 'open-external', url: s.url }); });
   };
   $('liveBtn').onclick = function () { if (state.selection[0]) showLive(state.selection[0].url); };
+  $('browseBtn').onclick = function () {
+    var first = $('urls').value.split(/\n+/).map(function (u) { return u.trim(); }).filter(Boolean)[0];
+    showLive(first ? normalize(first) : (state.selection[0] && state.selection[0].url));
+  };
 
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('[data-ext]');
@@ -272,28 +348,98 @@
 
   // ---- Views ----------------------------------------------------------------
   function show(view) {
+    state.view = view;
     $('main').classList.toggle('active', view === 'main');
     $('live').classList.toggle('active', view === 'live');
     send({ type: 'resize', mode: view });
+    if (view === 'live') setTimeout(layoutFrame, 50);
+  }
+
+  // ---- Live browser -----------------------------------------------------------
+  // The page runs in a cross-origin iframe, so we can't read where it navigates
+  // to. Back/forward/reload cover the URLs entered here and the embeds selected.
+  var navHistory = { stack: [], index: -1 };
+  state.current = null;
+
+  function load(url) {
+    state.current = url;
+    $('liveUrl').value = url || '';
+    $('frame').src = url || 'about:blank';
+    $('navBack').disabled = navHistory.index <= 0;
+    $('navFwd').disabled = navHistory.index >= navHistory.stack.length - 1;
+    $('captureBtn').disabled = !url || state.busy;
+    $('liveOpenBtn').disabled = !url;
+  }
+
+  function navigate(url) {
+    url = normalize(url);
+    if (!url) { load(null); return; }
+    navHistory.stack = navHistory.stack.slice(0, navHistory.index + 1);
+    navHistory.stack.push(url);
+    navHistory.index = navHistory.stack.length - 1;
+    load(url);
   }
 
   function showLive(url) {
-    $('liveUrl').value = url || '';
-    $('frame').src = url || 'about:blank';
     show('live');
+    if (url) navigate(url); else { load(state.current); $('liveUrl').focus(); }
   }
 
-  $('backBtn').onclick = function () { $('frame').src = 'about:blank'; show('main'); };
-  $('goBtn').onclick = function () {
-    var url = normalize($('liveUrl').value);
-    $('liveUrl').value = url;
-    $('frame').src = url || 'about:blank';
+  function layoutFrame() {
+    var wrap = $('frameWrap');
+    var frame = $('frame');
+    var availW = wrap.clientWidth;
+    var availH = wrap.clientHeight;
+    var device = parseInt($('device').value, 10);
+    var width = device || availW;
+    var scale = device && device > availW ? availW / device : 1;
+    frame.style.width = width + 'px';
+    frame.style.height = Math.round(availH / scale) + 'px';
+    frame.style.transform = 'translateX(-50%) scale(' + scale + ')';
+  }
+  window.addEventListener('resize', layoutFrame);
+  $('device').onchange = layoutFrame;
+
+  $('backBtn').onclick = function () { show('main'); };
+  $('navBack').onclick = function () { if (navHistory.index > 0) { navHistory.index--; load(navHistory.stack[navHistory.index]); } };
+  $('navFwd').onclick = function () { if (navHistory.index < navHistory.stack.length - 1) { navHistory.index++; load(navHistory.stack[navHistory.index]); } };
+  $('reloadBtn').onclick = function () { if (state.current) { $('frame').src = 'about:blank'; setTimeout(function () { $('frame').src = state.current; }, 30); } };
+  $('liveUrl').addEventListener('keydown', function (e) { if (e.key === 'Enter') navigate($('liveUrl').value); });
+  $('liveOpenBtn').onclick = function () { if (state.current) send({ type: 'open-external', url: state.current }); };
+
+  $('captureBtn').onclick = function () {
+    if (!state.current) return;
+    var device = parseInt($('device').value, 10);
+    var override = { follow: 0 };
+    if (device) {
+      var preset = PRESETS.filter(function (p) { return p.w === device; })[0];
+      override.width = device;
+      override.height = preset ? preset.h : 900;
+    }
+    setBusy(true);
+    setStatus('Capturing ' + state.current + '…');
+    send({ type: 'embed', urls: [state.current], settings: readSettings(), override: override });
   };
-  $('liveUrl').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('goBtn').click(); });
-  $('liveOpenBtn').onclick = function () {
-    var url = normalize($('liveUrl').value);
-    if (url) send({ type: 'open-external', url: url });
-  };
+
+  // Drag the corner to resize the plugin window.
+  (function () {
+    var grip = $('grip');
+    var start = null;
+    grip.addEventListener('pointerdown', function (e) {
+      start = { x: e.screenX, y: e.screenY, w: window.innerWidth, h: window.innerHeight };
+      grip.setPointerCapture(e.pointerId);
+      $('frame').style.pointerEvents = 'none';
+    });
+    grip.addEventListener('pointermove', function (e) {
+      if (!start) return;
+      send({ type: 'resize-to', width: start.w + e.screenX - start.x, height: start.h + e.screenY - start.y });
+    });
+    grip.addEventListener('pointerup', function (e) {
+      start = null;
+      grip.releasePointerCapture(e.pointerId);
+      $('frame').style.pointerEvents = '';
+    });
+  })();
 
   // ---- Messages from the main thread -----------------------------------------
   window.onmessage = function (event) {
@@ -305,8 +451,8 @@
       state.selection = msg.selection || [];
       $('liveEmbedRow').hidden = msg.editorType !== 'figjam';
       applySettings(msg.settings);
-      renderSelection();
       if (msg.mode === 'live') showLive(msg.url); else { show('main'); $('urls').focus(); }
+      renderSelection();
     } else if (msg.type === 'selection') {
       state.selection = msg.selection || [];
       renderSelection();
@@ -314,6 +460,7 @@
       setStatus(msg.text, msg.kind);
     } else if (msg.type === 'done') {
       setBusy(false);
+      if (state.view === 'live') load(state.current);
       renderSelection();
     }
   };
