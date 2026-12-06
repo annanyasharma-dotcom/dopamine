@@ -5,6 +5,7 @@ import '@ds/tokens/tokens.css';
 import { SignInFlow, type SignInFlowProps } from './src/SignIn/SignInFlow';
 import { ShopFlow, type ShopFlowProps } from './src/Shop/ShopFlow';
 import { EmailLoginFlow, type EmailLoginFlowProps } from './src/EmailLogin/EmailLoginFlow';
+import { LandingPage, type LandingPageProps } from './src/Landing/LandingPage';
 import { Button } from '@ds/components/Button';
 import './showcase.css';
 import './mobile-type.css';
@@ -13,8 +14,23 @@ import logo from './assets/dopamine-spike.png';
 import { Inspector } from './inspector';
 
 const cart = { vitc: 1, paracetamol: 2, azithro: 1 };
-type Screen = { title: string; note: string } & ({ signin: SignInFlowProps } | { shop: ShopFlowProps } | { login: EmailLoginFlowProps });
+type Screen = { title: string; note: string } & (
+  | { signin: SignInFlowProps }
+  | { shop: ShopFlowProps }
+  | { login: EmailLoginFlowProps }
+  | { landing: LandingPageProps }
+);
 const groups: { name: string; screens: Screen[] }[] = [
+  {
+    name: 'Landing page (logged out)',
+    screens: [
+      { title: 'Landing: hero', note: 'Logo, Badge, Search, Chip, Hooman, stats, Grid, sticky Button', landing: {} },
+      { title: 'Landing: services', note: 'Widget, Hooman service cards, CompoundButton, Banner rail', landing: { initialSection: 'services' } },
+      { title: 'Landing: bestsellers', note: 'SkuCard rail, ListItem steps, trust panel', landing: { initialSection: 'bestsellers' } },
+      { title: 'Landing: reviews and app', note: 'Rating cards, Logo inverse, app download', landing: { initialSection: 'reviews' } },
+      { title: 'Landing: FAQ', note: 'Accordion, Divider, Footer', landing: { initialSection: 'faq' } },
+    ],
+  },
   {
     name: 'Email login (Ocula-inspired)',
     screens: [
@@ -170,21 +186,28 @@ function LoginJourney() {
   return <EmailLoginFlow onDone={() => setStage('shop')} onUsePhone={() => setStage('phone')} />;
 }
 
+function LandingJourney() {
+  const [signIn, setSignIn] = useState(false);
+  return signIn ? <ShopFlow initialRoute="signin" /> : <LandingPage onSignIn={() => setSignIn(true)} />;
+}
+
 const allScreens = groups.flatMap((g) => g.screens.map((s) => ({ ...s, group: g.name })));
 
 function renderScreen(s: Screen) {
+  if ('landing' in s) return <LandingPage {...s.landing} />;
   return 'signin' in s ? <SignInFlow {...s.signin} /> : 'login' in s ? <EmailLoginFlow {...s.login} /> : <ShopFlow {...s.shop} />;
 }
 
-type View = 'login' | 'otp' | 'screens';
+type View = 'landing' | 'login' | 'otp' | 'screens';
 const tabs: { id: View; label: string }[] = [
+  { id: 'landing', label: 'Landing' },
   { id: 'login', label: 'Email login' },
   { id: 'otp', label: 'OTP' },
   { id: 'screens', label: 'All screens' },
 ];
 
 function App() {
-  const [view, setView] = useState<View>('login');
+  const [view, setView] = useState<View>('landing');
   const [run, setRun] = useState(0);
   const [index, setIndex] = useState(0);
   const total = allScreens.length;
@@ -217,6 +240,22 @@ function App() {
             </button>
           ))}
         </div>
+
+        {view === 'landing' && (
+          <div className="pr__copy">
+            <h1 className="text-h5-bold">TATA 1mg landing page</h1>
+            <p className="text-body-base-regular">
+              The logged-out mobile web landing page: hero search, services, offers, bestsellers, trust, reviews, app download
+              and FAQ. Built only from Dopamine components and tokens.
+            </p>
+            <ol className="text-body-sm-regular">
+              <li>Scroll: the top bar turns white once you leave the hero.</li>
+              <li>Tap a popular search chip, or a category to jump down.</li>
+              <li>Add a bestseller, open an FAQ.</li>
+              <li><b>Log in</b> or <b>Order medicines</b> hands off to OTP sign in.</li>
+            </ol>
+          </div>
+        )}
 
         {view === 'login' && (
           <div className="pr__copy">
@@ -278,7 +317,9 @@ function App() {
 
       <main className="pr__center">
         <FitPhone>
-          {view === 'login' ? (
+          {view === 'landing' ? (
+            <LandingJourney key={`landing-${run}`} />
+          ) : view === 'login' ? (
             <LoginJourney key={`login-${run}`} />
           ) : view === 'otp' ? (
             <ShopFlow key={`otp-${run}`} />

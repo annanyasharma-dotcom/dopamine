@@ -2,6 +2,8 @@
 
 Interactive prototypes built only from the Dopamine components and tokens in `../../src`:
 
+- **Landing** (logged out, mobile web): TATA 1mg landing page with hero search, services, offers, bestsellers,
+  how it works, trust, reviews, app download and FAQ; **Log in** / **Order medicines** hand off to OTP sign in
 - **Email login** (Ocula-inspired): splash → onboarding → log in / sign up → forgot password → loading
 - **Mobile OTP sign-in** → **shopping journey**: home → product page → cart → order placed
 - **All screens**: every state, one at a time (Prev / Next or ← → keys)
